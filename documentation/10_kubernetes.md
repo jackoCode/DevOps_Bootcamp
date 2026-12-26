@@ -997,7 +997,7 @@ User authentication:
 - Create *Secrets* and *ConfigMaps* for microservices.
 - Create *Deployment* and *Service* for each microservice.
 
-## Demo - Deploy microservice application
+### Demo - Deploy microservice application
 
 **Key information we need to know**
 - What *microservice* are we deploying?
@@ -1010,4 +1010,111 @@ User authentication:
 **Demo project**
 - https://gitlab.com/jackoCodes/kubernetes-ms-demo#
 - https://gitlab.com/users/jackoCodes/projects
+
+## Production & Security Best Practices
+
+**Pinned version**
+
+If not specified the latest version of the image will be pulled.
+```yaml
+...
+spec:
+  containers:
+    - name: service
+      image: gcr.io/.../emailservice:v0.8.0
+...
+```
+
+**Liveness probe** (during runtime)
+
+- Pod runs, but the application inside is not in a healthy state.
+- Check if application is healthy.
+```yaml
+...
+spec:
+  containers:
+  ...
+    livenessProbe:
+      grpc:
+        port: 8080
+      periodSeconds: 5
+  ...
+```
+
+**Readiness probe** (during startup)
+
+Check if application is ready to receive traffic.
+```yaml
+...
+spec:
+  containers:
+  ...
+    readinessProbe:
+      initialDelaySeconds: 5    // can be use for livenessProbe also
+      grpc:
+        port: 8080
+      periodSeconds: 5
+  ...
+```
+
+*NOTE* grpc alternatives:
+- TCP
+```yaml
+tcpSocket:
+```
+- HTTP
+```yaml
+httpGet:
+  path: "/_healthz"
+```
+
+**Resource request**
+
+- CPU and memory.
+- Guaranteed to get the resources.
+- Resource limit.
+```yaml
+...
+resources:
+  resource:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+...
+```
+
+**DO NOT expose NodePort**
+
+- Security risk, because NodePort opens a port on each Worker Node.
+- Use *Load Balancer* or *Ingress* instead.
+
+**More than one replica**
+
+With more replicas the application is more likely to be always available.
+```yaml
+...
+spec:
+  ...
+  template:
+  ...
+    spec:
+      replicas: 2
+  ...
+```
+
+**More than one Worker Node**
+
+**Using labels**
+
+Labels are key value pairs (e.g., *app: emailservice*)
+
+**Using namespaces**
+
+### Security best practices
+
+- Ensure images are free of vulnerabilities.
+- No *root* access for containers.
+- Update Kubernetes to the latest version.
 
