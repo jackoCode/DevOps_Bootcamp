@@ -1214,3 +1214,20 @@ helm install -f email-service-values.yaml emailservice microservice
 helm install --dry-run ...
 ```
 
+## Deploy microservices with Helmfile
+
+This is a declarative way for deploying Helm charts.
+
+**helmfile.yaml**
+
+| Command               | Info                                                 |
+|-----------------------|------------------------------------------------------|
+| brew install helmfile | Install the helmfile command.                        |
+| helmfile sync         | Install the releases defined in the helmfile.yaml.   |
+| helm list             | Show the currently installed releases.               |
+| helmfile destroy      | Uninstall all releases defined in the helmfile.yaml. |
+
+*Where to host the Helm charts*
+
+1. **With** the application code.
+2. **Separate** Git repository for the Helm charts.
