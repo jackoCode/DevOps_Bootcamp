@@ -1118,3 +1118,99 @@ Labels are key value pairs (e.g., *app: emailservice*)
 - No *root* access for containers.
 - Update Kubernetes to the latest version.
 
+## Helm Chart for microservices
+
+**Basic structure**
+
+```helm create microservice```
+
+| Helm structure | Info                              |
+|----------------|-----------------------------------|
+| Chart.yaml     | Meta data file.                   |
+| /charts        | Holds dependensies.               |
+| .helmignore    | Hidden files and folders.         |
+| /templates     | Main wokring directory.           |
+| values.yaml    | Actual values for template files. |
+
+**Set values/variables in the template file**
+
+```{{ .Values.varName }}```
+
+|          | Info                                                    |
+|----------|---------------------------------------------------------|
+| .Values  | Object difined in values.yaml or in a custom yaml file. |
+| .varName | Variable name (camel case).                             |
+
+*Multiple variables*
+
+```"{{ .Values.varName1 }}:{{ .Values.varName2 }}"``` (in double quotes!)
+
+*Variables can be defined hierarchically*
+
+e.g., ```app.name``` instead of ```appName```
+
+In the *values.yaml* file the Variable definition is as follows:
+1. for hierarchically variables
+```yaml
+app.name: myapp
+```
+2. for non-hierarchically variables (recommended by Helm)
+```yaml
+appName: myapp
+```
+
+**Set environmental variables dynamically**
+
+```yaml
+env:
+{{- range .Values.containerEnvVars }}
+- name: {{ .key }}
+  value: {{ .value | quote }}    //set value in quotes
+{{- end }}
+```
+
+**Set values**
+
+Defined in *values.yaml* file or in a custom file for a specific service
+(e.g., *email-service-values.yaml*).
+
+```yaml
+appName: emailservice
+appImage: gcr.io/google-samples/microservics-demo/emailservice
+appVersion: v0.8.0
+appReplicas: 1
+containerPort: 8080
+containerEnvVars:
+  - name: PORT
+    value: "8080"
+
+servicePort: 5000
+```
+
+*Check the validity of the template*
+```bash
+helm template -f email-service-values.yaml microservice
+```
+
+*Check the correctness and validity of the YAML file (syntax)*
+```bash
+helm lint -f email-service-values.yaml microservice
+```
+
+*Install*
+```bash
+helm install -f email-service-values.yaml emailservice microservice
+```
+
+| Command                      | Info                         |
+|------------------------------|------------------------------|
+| helm install                 | Install a chart.             |
+| -f email-service-values.yaml | Override values from a file. |
+| emailservice                 | Release name.                |
+| microservice                 | Chart name.                  |
+
+*Check generated manifest without installing the chart*
+```bash
+helm install --dry-run ...
+```
+
