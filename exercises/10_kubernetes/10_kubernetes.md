@@ -41,6 +41,30 @@ minikube addons enable ingress
 
 ## Exercise 6
 
+- Set host name to *my-java-app.com* in the java-app-ingress.yaml file.
+- Add *my-java-app.com* to /etc/hosts.
+- Create ingress ```kubectl apply -f java-app-ingress.yaml```.
+- Run ```minikube tunnel```.
+
 ## Exercise 7
 
+```bash
+kubectl port-forward svc/phpmyadmin-service 8081:8081
+```
+
 ## Exercise 8
+
+- ```helm create java-app```
+- Create *db-config.yaml, db-secret.yaml, java-app-deployment.yaml, java-app-ingress.yaml, java-app-service.yaml*
+- Create new value file *values-override.yaml*
+- Set default values in *values.yaml*
+
+**Dry run**
+```bash
+helm install my-cool-java-app java-app -f java-app/values-override.yaml --dry-run --debug
+```
+
+**Install**
+```bash
+helm install my-cool-java-app java-app -f java-app/values-override.yaml
+```
