@@ -839,7 +839,7 @@ spec:
 kubectl create secret generic <registry-key name> --from-file=.dockerconfigjson=.docker/config.json --type=kubernetes.io/dockerconfigjson
 ```
 This can be used if multiple registries are in use, because
-config.json file can contain registry keys for more then one
+config.json file can contain registry keys for more than one
 private Docker registry.
 
 *Create Docker login secret with login credentials*
