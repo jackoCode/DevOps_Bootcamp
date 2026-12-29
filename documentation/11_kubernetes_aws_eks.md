@@ -49,3 +49,21 @@ Container orchestration tools for managing, scaling and deploying containers.
 
 ## Create EKS cluster with AWS Management Console
 
+### Create EKS IAM role
+
+![create_role_select_trusted_entity.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_select_trusted_entity.png)
+![create_role_add_permission.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_add_permission.png)
+![create_role_name_review_create.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_name_review_create.png)
+
+### Create VPC for worker nodes
+
+![cloudformation.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation.png)
+https://docs.aws.amazon.com/eks/latest/userguide/creating-a-vpc.html
+![cloudformation_create_stack.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_create_stack.png)
+![cloudformation_specify_stack_details.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_specify_stack_details.png)
+![cloudformation_configure_stack_options.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_configure_stack_options.png)
+![cloudformation_review_create.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_review_create.png)
+![cloudformation_review_create_2.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_review_create_2.png)
+![cloudformation_review_create_3.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_review_create_3.png)
+![cloudformation_creation_complete.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_creation_complete.png)
+![cloudformation_outputs.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_outputs.png)
