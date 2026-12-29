@@ -57,8 +57,16 @@ Container orchestration tools for managing, scaling and deploying containers.
 
 ### Create VPC for worker nodes
 
+- EKS cluster needs specific networking config.
+- Kubernetes specific and AWS specific networking rules.
+- Default VPC not optimized for it.
+- Worker nodes need specific firewall configuration.
+- **Best practice:** Configure *public* subnets and *private* subnets.
+- Through IAM role you give Kubernetes permission to change VPC config.
+
 ![cloudformation.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation.png)
-https://docs.aws.amazon.com/eks/latest/userguide/creating-a-vpc.html
+
+VPC user guide: https://docs.aws.amazon.com/eks/latest/userguide/creating-a-vpc.html (get template URL)
 ![cloudformation_create_stack.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_create_stack.png)
 ![cloudformation_specify_stack_details.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_specify_stack_details.png)
 ![cloudformation_configure_stack_options.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_configure_stack_options.png)
@@ -132,9 +140,11 @@ To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
 
 ![create_role_node_group_select_trusted_entity.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_node_group_select_trusted_entity.png)
 ![create_role_node_group_add_permissions.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_node_group_add_permissions.png)
+Permissions needed:
 - AmazonEKSWorkerNodePolicy
 - AmazonEC2ContainerRegistryReadOnly
 - AmazonEKS_CNI_Policy
+
 ![create_role_node_group_name_review_create.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_node_group_name_review_create.png)
 ![create_role_node_group_name_review_create_2.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_node_group_name_review_create_2.png)
 
@@ -155,3 +165,6 @@ NAME                                               STATUS   ROLES    AGE   VERSI
 ip-192-168-182-148.eu-central-1.compute.internal   Ready    <none>   26s   v1.37.4-eks-5a71a98
 ip-192-168-66-47.eu-central-1.compute.internal     Ready    <none>   26s   v1.37.4-eks-5a71a98
 ```
+
+## Configure autoscaling in EKS cluster
+
