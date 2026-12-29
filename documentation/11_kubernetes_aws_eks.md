@@ -67,3 +67,18 @@ https://docs.aws.amazon.com/eks/latest/userguide/creating-a-vpc.html
 ![cloudformation_review_create_3.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_review_create_3.png)
 ![cloudformation_creation_complete.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_creation_complete.png)
 ![cloudformation_outputs.png](../media/pics/docu/11_kubernetes_aws_eks/cloudformation_outputs.png)
+
+### Create EKS cluster
+
+![create_eks_cluster_configure_cluster.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_configure_cluster.png)
+![create_eks_cluster_configure_cluster_2.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_configure_cluster_2.png)
+![create_eks_cluster_configure_cluster_3.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_configure_cluster_3.png)
+![create_eks_cluster_specify_networking.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_specify_networking.png)
+![create_eks_cluster_specify_networking_2.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_specify_networking_2.png)
+![create_eks_cluster_configure_observability.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_configure_observability.png)
+![create_eks_cluster_select_add_ons.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_select_add_ons.png)
+![create_eks_cluster_configure_selected_add_ons_settings.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_configure_selected_add_ons_settings.png)
+![create_eks_cluster_review_create.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_review_create.png)
+![create_eks_cluster_review_create_2.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_review_create_2.png)
+![create_eks_cluster_review_create_3.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_review_create_3.png)
+![create_eks_cluster_review_create_4.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_review_create_4.png)
