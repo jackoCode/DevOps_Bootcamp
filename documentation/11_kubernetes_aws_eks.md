@@ -31,14 +31,14 @@ Container orchestration tools for managing, scaling and deploying containers.
 |                        | Info          |
 |------------------------|---------------|
 | EKS with EC2 instances | self-managed  |
-| EKS with Nodegroup     | semi-managed  |
+| EKS with Node Group    | semi-managed  |
 | EKS with Fargate       | fully-managed |
 
 **Setting up EKS cluster**
 
 1. *Control plane notes* - Provision an EKS cluster.
-2. *Worker nodes* - Create Nodegroup of EC2 instances (or Fargate).
-3. Connect Nodegroup to EKS cluster.
+2. *Worker nodes* - Create Node Group of EC2 instances (or Fargate).
+3. Connect Node Group to EKS cluster.
 4. Deploy containerized application.
 
 ### AWS ECR (Elastic Container Registry)
@@ -82,3 +82,76 @@ https://docs.aws.amazon.com/eks/latest/userguide/creating-a-vpc.html
 ![create_eks_cluster_review_create_2.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_review_create_2.png)
 ![create_eks_cluster_review_create_3.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_review_create_3.png)
 ![create_eks_cluster_review_create_4.png](../media/pics/docu/11_kubernetes_aws_eks/create_eks_cluster_review_create_4.png)
+
+### Connect *kubectl* with EKS cluster
+
+```bash
+% aws configure list
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : <not set>                : None             : None
+access_key : ****************NI3Z     : shared-credentials-file : 
+secret_key : ****************3YlL     : shared-credentials-file : 
+region     : eu-central-1             : config-file      : ~/.aws/config
+```
+
+```bash
+% aws eks update-kubeconfig --name eks-cluster-test
+Added new context arn:aws:eks:eu-central-1:699289397297:cluster/eks-cluster-test to /Users/saschaschwiewagner/.kube/config
+```
+
+```bash
+cat /Users/saschaschwiewagner/.kube/config
+```
+
+```bash
+% kubectl get nodes
+No resources found
+```
+
+```bash
+% kubectl get ns
+NAME              STATUS   AGE
+default           Active   64m
+external-dns      Active   59m
+kube-node-lease   Active   64m
+kube-public       Active   64m
+kube-system       Active   64m
+```
+
+```bash
+% kubectl cluster-info
+Kubernetes control plane is running at https://2FB4D3239A5AAB9715E524CA03751491.gr7.eu-central-1.eks.amazonaws.com
+CoreDNS is running at https://2FB4D3239A5AAB9715E524CA03751491.gr7.eu-central-1.eks.amazonaws.com/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+```
+
+### Create EC2 IAM role for Node Group
+
+**Create role**
+
+![create_role_node_group_select_trusted_entity.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_node_group_select_trusted_entity.png)
+![create_role_node_group_add_permissions.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_node_group_add_permissions.png)
+- AmazonEKSWorkerNodePolicy
+- AmazonEC2ContainerRegistryReadOnly
+- AmazonEKS_CNI_Policy
+![create_role_node_group_name_review_create.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_node_group_name_review_create.png)
+![create_role_node_group_name_review_create_2.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_node_group_name_review_create_2.png)
+
+**Create Node Group**
+
+![create_node_group.png](../media/pics/docu/11_kubernetes_aws_eks/create_node_group.png)
+![create_node_group_configure_node_group.png](../media/pics/docu/11_kubernetes_aws_eks/create_node_group_configure_node_group.png)
+![create_node_group_set_compute_scaling.png](../media/pics/docu/11_kubernetes_aws_eks/create_node_group_set_compute_scaling.png)
+![create_node_group_set_compute_scaling_2.png](../media/pics/docu/11_kubernetes_aws_eks/create_node_group_set_compute_scaling_2.png)
+![create_node_group_specify_networking.png](../media/pics/docu/11_kubernetes_aws_eks/create_node_group_specify_networking.png)
+![create_node_group_review_create.png](../media/pics/docu/11_kubernetes_aws_eks/create_node_group_review_create.png)
+![create_node_group_review_create_2.png](../media/pics/docu/11_kubernetes_aws_eks/create_node_group_review_create_2.png)
+
+
+```bash
+% kubectl get nodes
+NAME                                               STATUS   ROLES    AGE   VERSION
+ip-192-168-182-148.eu-central-1.compute.internal   Ready    <none>   26s   v1.37.4-eks-5a71a98
+ip-192-168-66-47.eu-central-1.compute.internal     Ready    <none>   26s   v1.37.4-eks-5a71a98
+```
