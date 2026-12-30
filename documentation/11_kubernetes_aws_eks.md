@@ -168,3 +168,64 @@ ip-192-168-66-47.eu-central-1.compute.internal     Ready    <none>   26s   v1.37
 
 ## Configure autoscaling in EKS cluster
 
+**Create policy**
+
+![create_policy.png](../media/pics/docu/11_kubernetes_aws_eks/create_policy.png)
+![create_policy_specify_permissions.png](../media/pics/docu/11_kubernetes_aws_eks/create_policy_specify_permissions.png)
+Custom policy: [custom-policy.json](../media/documents/11_kubernetes_aws_eks/custom-policy.json)
+
+![create_policy_review_create.png](../media/pics/docu/11_kubernetes_aws_eks/create_policy_review_create.png)
+
+**Create identity provider**
+
+![identity_provider.png](../media/pics/docu/11_kubernetes_aws_eks/identity_provider.png)
+![identity_provider_add.png](../media/pics/docu/11_kubernetes_aws_eks/identity_provider_add.png)
+Provider URL from *Amazon/Elastic Kubernetes Service/Clusters/eks-cluster-test/Cluster info*.
+
+**Create role**
+
+![create_role_service.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_service.png)
+![create_role_service_select_trusted_entity.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_service_select_trusted_entity.png)
+![create_role_service_add_permissions.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_service_add_permissions.png)
+![create_role_service_name_review_create.png](../media/pics/docu/11_kubernetes_aws_eks/create_role_service_name_review_create.png)
+
+**Deploy autoscaler**
+
+[autoscaler.yaml](../media/documents/11_kubernetes_aws_eks/autoscaler.yaml)
+
+```bash
+kubectl apply -f autoscaler.yaml
+```
+
+```bash
+kubectl get deployment -n kube-system cluster-autoscaler                  
+
+NAME                 READY   UP-TO-DATE   AVAILABLE   AGE
+cluster-autoscaler   1/1     1            1           48m
+```
+
+```bash
+kubectl get pod -n kube-system  
+                      
+NAME                                  READY   STATUS    RESTARTS   AGE
+aws-node-qrqnp                        2/2     Running   0          42m
+cluster-autoscaler-79854d4799-qzcsl   1/1     Running   0          48m
+coredns-7cc9cbf968-lpskt              1/1     Running   0          76m
+coredns-7cc9cbf968-rrzbv              1/1     Running   0          61m
+eks-node-monitoring-agent-9hc7h       1/1     Running   0          42m
+eks-pod-identity-agent-dtx6d          1/1     Running   0          42m
+kube-proxy-8sgnl                      1/1     Running   0          42m
+metrics-server-5644788556-qldbl       1/1     Running   0          61m
+metrics-server-5644788556-v254p       1/1     Running   0          76m
+```
+
+```bash
+kubectl logs -n kube-system cluster-autoscaler-79854d4799-qzcsl
+```
+
+**Deploy application (Nginx)**
+
+[nginx.yaml](../media/documents/11_kubernetes_aws_eks/nginx.yaml)
+
+## Create EKS cluster with *Fargate*
+
