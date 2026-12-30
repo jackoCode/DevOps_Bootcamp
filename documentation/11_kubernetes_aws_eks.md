@@ -229,3 +229,33 @@ kubectl logs -n kube-system cluster-autoscaler-79854d4799-qzcsl
 
 ## Create EKS cluster with *Fargate*
 
+- Serverless
+- One *Pod* per virtual machine.
+- **No** support for stateful applications yet.
+- **No** support for DaemonSets yet.
+
+**Create role for Fargate**
+
+AWS service - EKS - EKS-Fargate pod
+
+**Create Fargate profile**
+
+![fargate_profile_configure_fargate_profile.png](../media/pics/docu/11_kubernetes_aws_eks/fargate_profile_configure_fargate_profile.png)
+![fargate_profile_configure_pod_selection.png](../media/pics/docu/11_kubernetes_aws_eks/fargate_profile_configure_pod_selection.png)
+![fargate_profile_review_create.png](../media/pics/docu/11_kubernetes_aws_eks/fargate_profile_review_create.png)
+
+**Deploying Pod through Fargate**
+
+Note: Create a namespace (```kubectl create ns dev```) first, because it must exist before it can be used.
+
+Deployment: [nginx-fargate.yaml](../media/documents/11_kubernetes_aws_eks/nginx-fargate.yaml)
+
+### Delete cluster and all associated resources
+
+1. Delete *Node groups* and *Fargate profiles*.
+2. Delete the *EKS cluster*.
+3. Delete all associated *roles*.
+4. Delete *CloudFormation stack*.
+
+## Create EKS cluster with *eksctl* command line tool
+
