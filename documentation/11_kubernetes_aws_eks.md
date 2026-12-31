@@ -259,3 +259,48 @@ Deployment: [nginx-fargate.yaml](../media/documents/11_kubernetes_aws_eks/nginx-
 
 ## Create EKS cluster with *eksctl* command line tool
 
+**Install EKS command line tool**
+
+```bash
+brew tap weaveworks/tap
+brew install aws/tap/eksctl
+```
+
+**Credentials for AWS user**
+
+Check *~/.aws/config* exists with ```aws configure list```.
+
+**Create EKS cluster**
+
+*CLI command*
+
+```bash
+eksctl create cluster \
+—name demo-cluster \
+—version 1.37 \
+—region eu-central-1 \
+—nodegroup-name demo-nodes \
+—node-type t2.micro \
+—nodes 2 \
+—nodes-min 1 \
+—nodes-max 3
+```
+
+*YAML file*
+
+```yaml
+Player Version: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+name: basic-cluster region: eu-north-1
+
+nodeGroups:
+- name: ng-1
+instanceType: m5.large desiredCapacity: 10
+- name: ng-2
+instanceType: m5.xlarge desiredCapacity: 2
+```
+
+Create EKS cluster with command ```eksctl create cluster -f cluster.yaml```.
+
