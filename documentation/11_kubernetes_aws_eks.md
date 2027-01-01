@@ -358,3 +358,86 @@ Create EKS cluster with command ```eksctl create cluster -f cluster.yaml```.
         }
 ...
 ```
+
+## Complete CI/CD pipeline with EKS and DockerHub
+
+**Deployment**
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: $APP_NAME  # Set in Jenkinsfile
+  labels:
+    app: $APP_NAME
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: $APP_NAME
+  template:
+    metadata:
+      labels:
+        app: $APP_NAME
+    spec:
+      imagePullSecrets:
+        - name: my-registry-key  # see below -> create credentials for DockerHub
+      containers:
+        - name: $APP_NAME
+          image: jackocodes/demo-app:$IMAGE_NAME
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+```
+
+**Service**
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: $APP_NAME
+spec:
+  selector:
+    app: $APP_NAME
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+```
+
+**Jenkinsfile**
+
+```
+...
+        stage('deploy') {
+            environment {
+                AWS_ACCESS_KEY_ID = credentials('jenkins_aws_access_key_id')
+                AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws_secret_access_key')
+                APP_NAME = 'java-maven-app'
+            }
+            steps {
+                script {
+                   echo 'deploying docker image...'
+                   sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
+                   sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
+                }
+            }
+        }
+...
+```
+
+**NOTE:** *envsubst* needs to be installed in the Jenkins container with command ```apt-get install gettext-base```
+(*gettext-base* includes *envsubst*).
+
+### Create credentials for DockerHub
+
+Create the credentials once for each namespace in EKS.
+
+```bash
+kubectl create secret docker-registry my-registry-key \
+--docker-server=docker.io \
+--docker-username=jackocodes \
+--docker-password=xxxx
+```
+
