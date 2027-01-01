@@ -441,3 +441,97 @@ kubectl create secret docker-registry my-registry-key \
 --docker-password=xxxx
 ```
 
+## Complete CI/CD pipeline with EKS and ECR
+
+**Create ECR repository**
+
+- Unlimited number of private repositories. In DockerHub only one private repository is available.
+- Repository per application.
+
+![ecr_create_repo.png](../media/pics/docu/11_kubernetes_aws_eks/ecr_create_repo.png)
+
+**ECR push commands**
+
+![ecr_push_commands.png](../media/pics/docu/11_kubernetes_aws_eks/ecr_push_commands.png)
+
+*Get ECR password*
+```bash
+aws ecr get-login-password --region eu-central-1
+```
+**NOTE:** This password will only be valid within the next 12 hours.
+
+*ECR URL*
+
+```699289397297.dkr.ecr.eu-central-1.amazonaws.com```
+
+**Create credentials in Jenkins**
+
+- Create new *global* credential in Jenkins. 
+- Set *Username* to **AWS** and past **ECR password** (see above). 
+- Set an ID (e.g., *ecr-credentials*).
+
+**Create Secret for ECR**
+
+```bash
+kubectl create secret docker-registry aws-registry-key \
+--docker-server=699289397297.dkr.ecr.eu-central-1.amazonaws.com \
+--docker-username=AWS \
+--docker-password=<ECR password (see above)>
+```
+
+*Update Deployment*
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: $APP_NAME
+  labels:
+    app: $APP_NAME
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: $APP_NAME
+  template:
+    metadata:
+      labels:
+        app: $APP_NAME
+    spec:
+      imagePullSecrets:
+        - name: aws-registry-key  # Set key
+      containers:
+        - name: $APP_NAME
+          image: $DOCKER_REPO:$IMAGE_NAME  # Use env for Docker repo
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+```
+
+**Update Jenkinsfile**
+
+```
+pipeline {
+...
+    environment {
+        DOCKER_REPO_SERVER = '699289397297.dkr.ecr.eu-central-1.amazonaws.com'
+        DOCKER_REPO = "${DOCKER_REPO_SERVER}/java-maven-app"
+    }
+    stages {
+...
+        stage('build image') {
+            steps {
+                script {
+                    echo "building the docker image..."
+                    withCredentials([usernamePassword(credentialsId: 'ecr-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]){
+                        sh "docker build -t ${DOCKER_REPO}:${IMAGE_NAME} ."
+                        sh 'echo $PASS | docker login -u $USER --password-stdin ${DOCKER_REPO_SERVER}'
+                        sh "docker push ${DOCKER_REPO}:${IMAGE_NAME}"
+                    }
+                }
+            }
+        }
+...
+    }
+}
+```
