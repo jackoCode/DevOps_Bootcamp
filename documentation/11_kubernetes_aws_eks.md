@@ -276,14 +276,14 @@ Check *~/.aws/config* exists with ```aws configure list```.
 
 ```bash
 eksctl create cluster \
-—name demo-cluster \
-—version 1.37 \
-—region eu-central-1 \
-—nodegroup-name demo-nodes \
-—node-type t2.micro \
-—nodes 2 \
-—nodes-min 1 \
-—nodes-max 3
+--name demo-cluster \
+--version 1.37 \
+--region eu-central-1 \
+--nodegroup-name demo-nodes \
+--node-type t2.micro \
+--nodes 2 \
+--nodes-min 1 \
+--nodes-max 3
 ```
 
 *YAML file*
@@ -293,14 +293,68 @@ Player Version: eksctl.io/v1alpha5
 kind: ClusterConfig
 
 metadata:
-name: basic-cluster region: eu-north-1
+  name: basic-cluster 
+  region: eu-north-1
 
 nodeGroups:
 - name: ng-1
-instanceType: m5.large desiredCapacity: 10
+  instanceType: m5.large 
+  desiredCapacity: 10
 - name: ng-2
-instanceType: m5.xlarge desiredCapacity: 2
+  instanceType: m5.xlarge 
+  desiredCapacity: 2
 ```
 
 Create EKS cluster with command ```eksctl create cluster -f cluster.yaml```.
 
+## Deploy to EKS cluster from Jenkins pipeline
+
+### Install *kubectl* command line tool inside Jenkins container
+
+1. SSH into the server where Jenkins is running.
+2. ```docker ps``` to get the container ID.
+3. Go into the container ```docker exec -u 0 -it <container ID> bash```.
+4. Install *kubectl* on Jenkins with command ```curl -LO https://storage.googleapis.com/kubernetes-release/release/$(curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt)/bin/linux/amd64/kubectl; chmod +x ./kubectl; mv ./kubectl /usr/local/bin/kubectl```
+
+### Install *aws-iam-authenticator* tool inside Jenkins
+
+1. Install *aws-iam-authenticator* on Jenkins with command ```curl -Lo aws-iam-authenticator https://github.com/kubernetes-sigs/aws-iam-authenticator/releases/download/v0.6.11/aws-iam-authenticator_0.6.11_linux_amd64```
+2. ```chmod +x ./aws-iam-authenticator```
+3. ```mv ./aws-iam-authenticator /usr/local/bin```
+
+### Create *kubeconfig* file to connect to EKS cluster
+
+1. Config file: [config](../media/documents/11_kubernetes_aws_eks/config)
+2. Create ```mkdir .kube``` in Jenkins home directory.
+3. Copy config file to Jenkins server with command ```docker cp config "YOUR DOCKER CONTAINER ID":/var/jenkins_home/.kube/```
+
+### Add AWS credentials on Jenkins
+
+**Best practice**
+- Create AWS IAM user for Jenkins.
+- Limited permissions.
+
+**Add credentials in Jenkins directly**
+
+- Get credentials form *.aws/credentials* file.
+- Create credential ```jenkins_aws_access_key_id``` (Secret text).
+- Create credential ```jenkins_aws_secret_access_key``` (Secret text).
+
+### Update Jenkinsfile
+
+```
+...
+        stage('deploy') {
+            environment {
+                AWS_ACCESS_KEY_ID = credentials('jenkins_aws_access_key_id')
+                AWS_SECRET_ACCESS_KEY = credentials('jenkins_aws_secret_access_key')
+            }
+            steps {
+                script {
+                   echo 'deploying docker image...'
+                   sh 'kubectl create deployment nginx-deployment --image=nginx'
+                }
+            }
+        }
+...
+```
